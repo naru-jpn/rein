@@ -1,0 +1,55 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		04A9058821D969FA4D697FF2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HostApp.swift"; sourceTree = "<group>"; };
+		BA8EFAF61B068191D7DF6FC3 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AgentTests.swift"; sourceTree = "<group>"; };
+		B97B0F477478F31DED428BA8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HTTPServer.swift"; sourceTree = "<group>"; };
+		C80D44E33BA871D284B0FFA5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent.swift"; sourceTree = "<group>"; };
+		1A14A5C2038A96A8FC9D6019 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Tree.swift"; sourceTree = "<group>"; };
+		79808680970F9C85A4B1487A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Input.swift"; sourceTree = "<group>"; };
+		73D3A8E2D3F51D6D9F55E440 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "ReinEventSynthesizer.m"; sourceTree = "<group>"; };
+		F19C2577D791909A4AB9996D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "ReinSnapshot.m"; sourceTree = "<group>"; };
+		83D9C8CD65018A7357217EFB = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ReinEventSynthesizer.h"; sourceTree = "<group>"; };
+		20C28C5A5F60A81ACFAC9F2F = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ReinSnapshot.h"; sourceTree = "<group>"; };
+		E365117CAD0E1E24DC589044 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ReinAgentUITests-Bridging-Header.h"; sourceTree = "<group>"; };
+		B9C486CBBD4C5E82DD1534B6 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ReinAgentHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		19DDE46D5639C317BA948BA4 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ReinAgentUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		05E1E8F42CA7025FECB6733A = {isa = PBXBuildFile; fileRef = 04A9058821D969FA4D697FF2; };
+		C8C60193E54FA272B4CECCBE = {isa = PBXBuildFile; fileRef = BA8EFAF61B068191D7DF6FC3; };
+		3470E37917804A0CF5529594 = {isa = PBXBuildFile; fileRef = B97B0F477478F31DED428BA8; };
+		01A960A8A49BDF893CF998E4 = {isa = PBXBuildFile; fileRef = C80D44E33BA871D284B0FFA5; };
+		353031A8432663D5FA325EE3 = {isa = PBXBuildFile; fileRef = 1A14A5C2038A96A8FC9D6019; };
+		DF843E0E5E88D3D99FB10F92 = {isa = PBXBuildFile; fileRef = 79808680970F9C85A4B1487A; };
+		4B932A2FBF48E5360C2FE5B5 = {isa = PBXBuildFile; fileRef = 73D3A8E2D3F51D6D9F55E440; };
+		A4BEF54EC54CE3AB770565B0 = {isa = PBXBuildFile; fileRef = F19C2577D791909A4AB9996D; };
+		B19911C44BD755AB4F173858 = {isa = PBXGroup; children = (71144850F4FB4CC55FC0EE69, 8E180C87CB57F7E37A13C4FE, 3936A56E033FE156B0D38F79, ); sourceTree = "<group>"; };
+		71144850F4FB4CC55FC0EE69 = {isa = PBXGroup; children = (04A9058821D969FA4D697FF2, ); path = HostApp; sourceTree = "<group>"; };
+		8E180C87CB57F7E37A13C4FE = {isa = PBXGroup; children = (BA8EFAF61B068191D7DF6FC3, B97B0F477478F31DED428BA8, C80D44E33BA871D284B0FFA5, 1A14A5C2038A96A8FC9D6019, 79808680970F9C85A4B1487A, 73D3A8E2D3F51D6D9F55E440, F19C2577D791909A4AB9996D, 83D9C8CD65018A7357217EFB, 20C28C5A5F60A81ACFAC9F2F, E365117CAD0E1E24DC589044, ); path = AgentUITests; sourceTree = "<group>"; };
+		3936A56E033FE156B0D38F79 = {isa = PBXGroup; children = (B9C486CBBD4C5E82DD1534B6, 19DDE46D5639C317BA948BA4, ); name = Products; sourceTree = "<group>"; };
+		E8E4FFBB286BA59E6C040EC3 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (05E1E8F42CA7025FECB6733A, ); runOnlyForDeploymentPostprocessing = 0; };
+		6351AB31DE05ED29FA3E7B03 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C8C60193E54FA272B4CECCBE, 3470E37917804A0CF5529594, 01A960A8A49BDF893CF998E4, 353031A8432663D5FA325EE3, DF843E0E5E88D3D99FB10F92, 4B932A2FBF48E5360C2FE5B5, A4BEF54EC54CE3AB770565B0, ); runOnlyForDeploymentPostprocessing = 0; };
+		885D3B69EA3BAD459F41048D = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		F1E4C7A124641C6201468B9C = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		8E5CCDF2AF099F9D82EA4940 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		B0436A936A401BB9700034A7 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		99889D60A11D60E2AA54819D = {isa = PBXNativeTarget; buildConfigurationList = 0D0096C4F895AD61BFC31D6E; buildPhases = (E8E4FFBB286BA59E6C040EC3, 885D3B69EA3BAD459F41048D, F1E4C7A124641C6201468B9C, ); buildRules = ( ); dependencies = ( ); name = ReinAgentHost; productName = ReinAgentHost; productReference = B9C486CBBD4C5E82DD1534B6; productType = "com.apple.product-type.application"; };
+		124C588D1E4E0F457FAD7DFF = {isa = PBXNativeTarget; buildConfigurationList = 45D6C95FA2339DDC29B2F66F; buildPhases = (6351AB31DE05ED29FA3E7B03, 8E5CCDF2AF099F9D82EA4940, B0436A936A401BB9700034A7, ); buildRules = ( ); dependencies = (2254342BECCEAFBD04538E0A, ); name = ReinAgentUITests; productName = ReinAgentUITests; productReference = 19DDE46D5639C317BA948BA4; productType = "com.apple.product-type.bundle.ui-testing"; };
+		2254342BECCEAFBD04538E0A = {isa = PBXTargetDependency; target = 99889D60A11D60E2AA54819D; targetProxy = 431387EB7262E1CFC79B125E; };
+		431387EB7262E1CFC79B125E = {isa = PBXContainerItemProxy; containerPortal = 46F86FAA6BBF9AC94A7E4595; proxyType = 1; remoteGlobalIDString = 99889D60A11D60E2AA54819D; remoteInfo = ReinAgentHost; };
+		46F86FAA6BBF9AC94A7E4595 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; TargetAttributes = { 124C588D1E4E0F457FAD7DFF = {TestTargetID = 99889D60A11D60E2AA54819D; }; }; }; buildConfigurationList = 9873F885523C5B8D7C91F5AE; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = B19911C44BD755AB4F173858; productRefGroup = 3936A56E033FE156B0D38F79; projectDirPath = ""; projectRoot = ""; targets = (99889D60A11D60E2AA54819D, 124C588D1E4E0F457FAD7DFF, ); };
+		FA9139DD8B03E3F922556BF8 = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; CODE_SIGN_STYLE = Automatic; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; ENABLE_USER_SCRIPT_SANDBOXING = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf; }; name = Debug; };
+		72FB3ED29B4639D83EC5DB14 = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = HostApp/Info.plist; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_CFBundleDisplayName = "rein agent"; INFOPLIST_KEY_NSMicrophoneUsageDescription = "This test app requests microphone access to verify system permission dialogs."; INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; PRODUCT_BUNDLE_IDENTIFIER = "$(REIN_BUNDLE_PREFIX).host"; REIN_BUNDLE_PREFIX = io.rein.agent; PRODUCT_NAME = "$(TARGET_NAME)"; MARKETING_VERSION = 0.9.0; CURRENT_PROJECT_VERSION = 9; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); }; name = Debug; };
+		5AB3A6BF84C2901E813939E6 = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = "$(REIN_BUNDLE_PREFIX).runner"; REIN_BUNDLE_PREFIX = io.rein.agent; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = ReinAgentHost; MARKETING_VERSION = 0.9.0; CURRENT_PROJECT_VERSION = 9; SWIFT_OBJC_BRIDGING_HEADER = "AgentUITests/ReinAgentUITests-Bridging-Header.h"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks", ); }; name = Debug; };
+		FFE2104CCFAB79205AC64460 = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; CODE_SIGN_STYLE = Automatic; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; ENABLE_USER_SCRIPT_SANDBOXING = YES; SWIFT_COMPILATION_MODE = wholemodule; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; }; name = Release; };
+		191734982F22ABEBB64A1AE0 = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = HostApp/Info.plist; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_CFBundleDisplayName = "rein agent"; INFOPLIST_KEY_NSMicrophoneUsageDescription = "This test app requests microphone access to verify system permission dialogs."; INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; PRODUCT_BUNDLE_IDENTIFIER = "$(REIN_BUNDLE_PREFIX).host"; REIN_BUNDLE_PREFIX = io.rein.agent; PRODUCT_NAME = "$(TARGET_NAME)"; MARKETING_VERSION = 0.9.0; CURRENT_PROJECT_VERSION = 9; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); }; name = Release; };
+		54ECD3B736C66C8688F6C25B = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = "$(REIN_BUNDLE_PREFIX).runner"; REIN_BUNDLE_PREFIX = io.rein.agent; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = ReinAgentHost; MARKETING_VERSION = 0.9.0; CURRENT_PROJECT_VERSION = 9; SWIFT_OBJC_BRIDGING_HEADER = "AgentUITests/ReinAgentUITests-Bridging-Header.h"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks", ); }; name = Release; };
+		9873F885523C5B8D7C91F5AE = {isa = XCConfigurationList; buildConfigurations = (FA9139DD8B03E3F922556BF8, FFE2104CCFAB79205AC64460, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		0D0096C4F895AD61BFC31D6E = {isa = XCConfigurationList; buildConfigurations = (72FB3ED29B4639D83EC5DB14, 191734982F22ABEBB64A1AE0, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		45D6C95FA2339DDC29B2F66F = {isa = XCConfigurationList; buildConfigurations = (5AB3A6BF84C2901E813939E6, 54ECD3B736C66C8688F6C25B, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595;
+}

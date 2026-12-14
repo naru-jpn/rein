@@ -1,0 +1,77 @@
+name: Bug report
+description: Report unexpected behavior in rein.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, follow SECURITY.md instead of opening an issue.
+        Remove tokens, device IDs, local paths and personal data from all examples and attachments.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What were you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the initial screen and the smallest commands or code needed to reproduce the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: rein version
+      description: Paste the output of `rein version --verbose` or give the commit if the build failed.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Host OS
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux (x86_64)
+        - Linux (ARM64)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: Target platform
+      options:
+        - Android device
+        - Android emulator
+        - iOS device
+        - iOS Simulator
+        - Not device-specific
+      multiple: true
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS versions and device model
+      description: Include the host and target versions if relevant.
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Additional diagnostics
+      description: Attach redacted logs, screenshots or relevant lines from `rein doctor`.

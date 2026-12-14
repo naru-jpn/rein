@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="rein fixture" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".TouchPadActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Exercise URL handling with reinfixture://detail. -->
+        <activity android:name=".DetailActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="reinfixture" android:host="detail" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

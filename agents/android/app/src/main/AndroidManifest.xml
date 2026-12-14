@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Listen on device loopback. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Query other apps on Android 11 and later. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <application android:label="rein agent" android:hasCode="true" />
+
+    <!-- Instrumentation targets the agent itself. -->
+    <instrumentation
+        android:name=".AgentInstrumentation"
+        android:targetPackage="io.rein.agent"
+        android:label="rein agent" />
+</manifest>

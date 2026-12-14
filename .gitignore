@@ -1,0 +1,19 @@
+bin/
+agents/ios/build/
+.DS_Store
+
+/internal/assets/generated/
+/dist/
+
+# Local release credentials and Python caches
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+signing.properties
+.env
+.env.*
+__pycache__/
