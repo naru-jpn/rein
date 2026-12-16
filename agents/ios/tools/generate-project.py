@@ -59,7 +59,7 @@ def generate():
     common = (f'ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; CODE_SIGN_STYLE = Automatic; '
               f'IPHONEOS_DEPLOYMENT_TARGET = {DEPLOYMENT_TARGET}; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; '
               f'SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; ENABLE_USER_SCRIPT_SANDBOXING = YES;')
-    versions = 'MARKETING_VERSION = 0.9.0; CURRENT_PROJECT_VERSION = 9;'
+    versions = 'MARKETING_VERSION = 0.10.0; CURRENT_PROJECT_VERSION = 10;'
     for cfg in ["Debug", "Release"]:
         extra = ('ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf;' if cfg == "Debug"
                  else 'SWIFT_COMPILATION_MODE = wholemodule; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";')

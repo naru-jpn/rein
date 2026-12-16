@@ -10,7 +10,7 @@ import (
 
 // Version must match both agents. On mismatch the host replaces the Android APK
 // or restarts the iOS agent.
-const Version = "0.9.0"
+const Version = "0.10.0"
 
 // DefaultPort is the agent's listening port.
 const DefaultPort = 7100
@@ -34,8 +34,13 @@ type Status struct {
 	SimulatorUDID string `json:"simulatorUDID,omitempty"`
 }
 
-// FeatureGesture indicates support for POST /input/gesture.
-const FeatureGesture = "gesture"
+// Agent capabilities advertised by Status. Individual nodes may omit metadata.
+const (
+	FeatureGesture      = "gesture"
+	FeatureDrawingOrder = "drawingOrder"
+	FeatureWindowLayer  = "windowLayer"
+	FeatureFreshTree    = "freshTree"
+)
 
 // Has reports whether the agent supports feature.
 func (s Status) Has(feature string) bool {
@@ -114,22 +119,36 @@ const (
 	RoleText   Role = "text"
 )
 
+// WindowInfo describes one window root. Compare layers only within the
+// same display and observation. A focused window need not receive a tap.
+type WindowInfo struct {
+	ID        *int  `json:"id,omitempty"`
+	Layer     *int  `json:"layer,omitempty"`
+	Type      *int  `json:"type,omitempty"`
+	DisplayID *int  `json:"displayId,omitempty"`
+	Active    *bool `json:"active,omitempty"`
+	Focused   *bool `json:"focused,omitempty"`
+}
+
 // Node represents an element in the UI hierarchy. See docs/agent-protocol.md.
 type Node struct {
-	Type     string            `json:"type"`
-	Role     Role              `json:"role,omitempty"`
-	ID       string            `json:"id,omitempty"`
-	Text     string            `json:"text,omitempty"`
-	Label    string            `json:"label,omitempty"`
-	Value    string            `json:"value,omitempty"`
-	Frame    Rect              `json:"frame"`
-	Enabled  bool              `json:"enabled"`
-	Visible  bool              `json:"visible"`
-	Selected bool              `json:"selected,omitempty"`
-	Focused  bool              `json:"focused,omitempty"`
-	Checked  bool              `json:"checked,omitempty"`
-	Attrs    map[string]string `json:"attrs,omitempty"`
-	Children []*Node           `json:"children,omitempty"`
+	// DrawingOrder is local to siblings under the original parent.
+	DrawingOrder *int              `json:"drawingOrder,omitempty"`
+	Window       *WindowInfo       `json:"window,omitempty"`
+	Type         string            `json:"type"`
+	Role         Role              `json:"role,omitempty"`
+	ID           string            `json:"id,omitempty"`
+	Text         string            `json:"text,omitempty"`
+	Label        string            `json:"label,omitempty"`
+	Value        string            `json:"value,omitempty"`
+	Frame        Rect              `json:"frame"`
+	Enabled      bool              `json:"enabled"`
+	Visible      bool              `json:"visible"`
+	Selected     bool              `json:"selected,omitempty"`
+	Focused      bool              `json:"focused,omitempty"`
+	Checked      bool              `json:"checked,omitempty"`
+	Attrs        map[string]string `json:"attrs,omitempty"`
+	Children     []*Node           `json:"children,omitempty"`
 }
 
 // Walk visits n and its descendants depth first until fn returns false.

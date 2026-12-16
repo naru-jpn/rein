@@ -41,9 +41,9 @@ Prefix **every path below** with `/devices/{serial}`. Send JSON for POST bodies.
 | `POST /orientation` | `{"orientation":"landscapeLeft"}` | Rotate if supported |
 | `GET /logs` | `lines=200&crash=1` | `logs` string on Android or iOS Simulator |
 | `GET /screenshot` | Capture query below | Binary PNG or JPEG |
-| `GET /observe` | Same capture query | `elements`, base64 `screenshot`, `mediaType` and optional `currentApp` |
-| `GET /tree` | Optional `app` on iOS | Full hierarchy |
-| `GET /elements` | Optional `app` on iOS | [Element summaries](reference.md#element-summaries) |
+| `GET /observe` | Capture query, optional `include=hierarchy` and `fresh=1` | `elements`, base64 `screenshot`, `mediaType` and optional `currentApp` |
+| `GET /tree` | Optional `app` on iOS or `fresh=1` on supported Android devices | Full hierarchy |
+| `GET /elements` | Optional `app` on iOS or `fresh=1` on supported Android devices | [Element summaries](reference.md#element-summaries) |
 | `POST /find` | `{"selector":"text=OK","all":false}` | Immediate match or an array with `all:true` |
 | `POST /wait` | `{"selector":"text=OK"}` | First match before the deadline |
 | `POST /wait-gone` | `{"selector":"text=Loading"}` | Wait for disappearance |
@@ -82,6 +82,68 @@ Use `selector` or `x,y,w,h` to crop. Choose `scale=0.5` for downsampling or
 PNG is the default. Use `format=jpeg&quality=75` for JPEG. On iOS, `app`
 overrides the target. An observation uses the same hierarchy for its summary
 and optional annotations. The image itself is captured separately.
+
+### Inspect a control in context
+
+Use `include=hierarchy` on `GET /observe` to trace a numbered element to
+its source control. The default response stays compact.
+
+```sh
+curl -fsS 'http://127.0.0.1:7200/devices/emulator-5554/observe?include=hierarchy&annotate=1'
+```
+
+For example, `value.elements[0].nodePath` equal to `[0,2]` points to
+`value.hierarchy.children[0].children[2]`. An empty path denotes the
+root. A missing path means there is no mapping. Check offsets against
+this response only. Do not store paths or window IDs as selectors.
+
+The hierarchy retains visible nodes and their ancestors, including
+containers omitted from the summary. When a control borrows a child's
+caption, its path still leads to the control. Use the original parent
+for direct-child checks. A nearby retained summary entry may be a more
+distant ancestor. The hierarchy may contain sensitive text absent from
+the summary. Keep it out of logs.
+
+Each observation uses one tree for paths, summary, crop and annotations.
+A popup can still appear before the screenshot or the next input. See
+[Android stacking](agent-protocol.md#android-stacking-and-cache-reset)
+for optional `drawingOrder` and `window` fields.
+
+### Request a cache reset
+
+Android may return an already removed control from its accessibility
+cache. On devices advertising `freshTree` in `GET /status`, add `fresh=1`
+to `GET /tree`, `GET /elements` or `GET /observe`. For example,
+`GET /observe?include=hierarchy&fresh=1` requests both options.
+A successful reset adds `"fresh":true` beside `value`. The shape of
+`value` is unchanged by the reset.
+
+Require the acknowledgement when correctness depends on it. Older hosts
+may ignore unknown options. Unsupported devices (including iOS and Android
+below API 34) return 501. A failed or unconfirmed reset returns 500.
+Invalid or repeated read options return 400. A reset affects this read
+only. It cannot guarantee that a later input still has the same target.
+No input is sent by these reads. Ordinary reads and action responses
+keep their existing behavior.
+
+In Go, use `agent.TreeOptions{Fresh: true}` with `TreeWithOptions`,
+`device.ElementOptions{Fresh: true}` with `ElementsWithOptions`, or
+`device.ObserveOptions` with `ObserveWithOptions`. Given a connected
+handle named `phone` and a context named `ctx`, the following reads the
+first control's source when available.
+
+```go
+obs, err := phone.ObserveWithOptions(ctx, device.ObserveOptions{
+    IncludeHierarchy: true,
+    Screenshot: device.ScreenshotOptions{Annotate: true},
+})
+if err != nil {
+    return err
+}
+if node := obs.Source(0); node != nil {
+    fmt.Println(node.Type)
+}
+```
 
 ## Get the screen after an action
 

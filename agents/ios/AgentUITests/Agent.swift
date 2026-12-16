@@ -64,6 +64,10 @@ final class Agent {
         case ("GET", "/screenshot"):
             return try screenshot(req.query)
         case ("GET", "/tree"):
+            if let fresh = req.query["fresh"], fresh != "0" {
+                guard fresh == "1" else { throw APIError.badRequest("fresh must be 0 or 1") }
+                throw APIError.unsupported("XCTest does not support a confirmed accessibility cache reset")
+            }
             let visibleOnly = req.query["visible"] == "1"
             let includeOverlays = req.query["overlays"] != "0"
             let app = try target(req.query["app"])
@@ -73,6 +77,15 @@ final class Agent {
             let screen = snap.frame.isEmpty ? try screen() : snap.frame
             if !screen.isEmpty { lastScreenSize = screen.size }
             var root = node(snap, clip: screen, visibleOnly: visibleOnly) ?? emptyRoot(snap)
+            // Mark snapshot boundaries without changing paths or copying labels.
+            func marked(_ node: [String: Any], source: String) -> [String: Any] {
+                var result = node
+                var attrs = node["attrs"] as? [String: String] ?? [:]
+                attrs["treeSource"] = source
+                result["attrs"] = attrs
+                return result
+            }
+            root = marked(root, source: app === springboard ? "springboard" : "application")
             // Include system dialogs and sharing sheets from SpringBoard
             // alongside app windows, as Android does.
             // Convert SpringBoard's portrait coordinates to the current orientation.
@@ -80,7 +93,7 @@ final class Agent {
                let sb = node(overlay, clip: screen, visibleOnly: visibleOnly, map: orientationTransform(screen.size).toInterfaceRect) {
                 let windows = sb["children"] as? [[String: Any]] ?? []
                 let existing = root["children"] as? [[String: Any]] ?? []
-                let combined = windows + existing
+                let combined = windows.map { marked($0, source: "springboard") } + existing
                 if !combined.isEmpty { root["children"] = combined }
             }
             return .json(root)

@@ -58,6 +58,47 @@ func registerDeviceRoutes(dev routeRegister) {
 	})
 }
 
+// freshValue is created only after the agent confirms a cache reset.
+type freshValue struct{ value any }
+
+func treeRead(view string) func(*http.Request, *connect.Handle) (any, error) {
+	return func(r *http.Request, h *connect.Handle) (any, error) {
+		q, err := url.ParseQuery(r.URL.RawQuery)
+		if err != nil {
+			return nil, badRequest("invalid query")
+		}
+		if v, ok := q["fresh"]; ok && (len(v) != 1 || (v[0] != "0" && v[0] != "1")) {
+			return nil, badRequest("fresh must be 0 or 1")
+		}
+		if v, ok := q["include"]; ok && (view != "observe" || len(v) != 1 || v[0] != "hierarchy") {
+			return nil, badRequest("only observe supports include=hierarchy")
+		}
+		fresh := q.Get("fresh") == "1"
+		d := h.WithApp(q.Get("app"))
+		var value any
+		switch view {
+		case "observe":
+			opts, parseErr := parseScreenshotQuery(q)
+			if parseErr != nil {
+				return nil, badRequest("%v", parseErr)
+			}
+			value, err = d.ObserveWithOptions(r.Context(), device.ObserveOptions{
+				Screenshot: opts, IncludeHierarchy: q.Has("include"), Fresh: fresh,
+			})
+		case "tree":
+			value, err = d.Agent.TreeWithOptions(r.Context(), agent.TreeOptions{Fresh: fresh})
+		case "elements":
+			value, err = d.ElementsWithOptions(r.Context(), device.ElementOptions{Fresh: fresh})
+		default:
+			return nil, badRequest("invalid tree view")
+		}
+		if fresh && err == nil {
+			return freshValue{value}, nil
+		}
+		return value, err
+	}
+}
+
 func registerScreenRoutes(dev routeRegister) {
 	dev("GET /devices/{serial}/screenshot", func(r *http.Request, h *connect.Handle) (any, error) {
 		opts, err := parseScreenshotQuery(r.URL.Query())
@@ -66,19 +107,9 @@ func registerScreenRoutes(dev routeRegister) {
 		}
 		return h.WithApp(r.URL.Query().Get("app")).Screenshot(r.Context(), opts)
 	})
-	dev("GET /devices/{serial}/observe", func(r *http.Request, h *connect.Handle) (any, error) {
-		opts, err := parseScreenshotQuery(r.URL.Query())
-		if err != nil {
-			return nil, badRequest("%v", err)
-		}
-		return h.WithApp(r.URL.Query().Get("app")).Observe(r.Context(), opts)
-	})
-	dev("GET /devices/{serial}/tree", func(r *http.Request, h *connect.Handle) (any, error) {
-		return h.Agent.Tree(r.Context(), r.URL.Query().Get("app"))
-	})
-	dev("GET /devices/{serial}/elements", func(r *http.Request, h *connect.Handle) (any, error) {
-		return h.WithApp(r.URL.Query().Get("app")).Elements(r.Context())
-	})
+	dev("GET /devices/{serial}/observe", treeRead("observe"))
+	dev("GET /devices/{serial}/tree", treeRead("tree"))
+	dev("GET /devices/{serial}/elements", treeRead("elements"))
 	dev("POST /devices/{serial}/wait-stable", func(r *http.Request, h *connect.Handle) (any, error) {
 		var b struct {
 			QuietMs int64    `json:"quietMs"`

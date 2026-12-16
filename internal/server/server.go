@@ -433,7 +433,9 @@ func decodeSelector(r *http.Request, v any, field *string) (device.Selector, err
 func reply(w http.ResponseWriter, v any, err error, wrapped bool) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if err == nil {
-		if !wrapped {
+		if fresh, ok := v.(freshValue); ok {
+			v = map[string]any{"value": fresh.value, "fresh": true}
+		} else if !wrapped {
 			v = map[string]any{"value": v}
 		}
 		enc := json.NewEncoder(w)

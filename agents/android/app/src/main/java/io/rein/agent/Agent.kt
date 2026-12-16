@@ -16,6 +16,7 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.Surface
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import java.io.ByteArrayOutputStream
 import java.io.FileInputStream
 import java.io.OutputStreamWriter
@@ -32,11 +33,13 @@ class Agent(private val context: Context, private val automation: UiAutomation) 
     fun handle(req: Request): Response = when ("${req.method} ${req.path}") {
         "GET /status" -> Response.json(
             JSONObject().put("ready", true).put("platform", PLATFORM).put("agentVersion", version)
-                .put("features", JSONArray().put("gesture")),
+                .put("features", JSONArray().put("gesture").put("drawingOrder").put("windowLayer").apply {
+                    if (Build.VERSION.SDK_INT >= 34) put("freshTree")
+                }),
         )
         "GET /info" -> Response.json(info())
         "GET /screenshot" -> screenshot(req.query)
-        "GET /tree" -> Response.jsonBytes(treeJson(req.query["visible"] == "1"))
+        "GET /tree" -> Response.jsonBytes(treeJson(req.query["visible"] == "1", req.query["fresh"]))
         "POST /input/tap" -> req.json().let { tap(it.num("x"), it.num("y")); Response.ok() }
         "POST /input/double-tap" -> req.json().let {
             tap(it.num("x"), it.num("y")); SystemClock.sleep(80); tap(it.num("x"), it.num("y")); Response.ok()
@@ -153,6 +156,7 @@ class Agent(private val context: Context, private val automation: UiAutomation) 
     }
 
     private class TreeNode(
+        val drawingOrder: Int,
         val type: String,
         val role: String,
         val id: String?,
@@ -179,20 +183,31 @@ class Agent(private val context: Context, private val automation: UiAutomation) 
     )
 
     /** Serialize windows front to back directly to UTF-8 JSON. */
-    private fun treeJson(visibleOnly: Boolean): ByteArray {
-        val roots = automation.windows.mapNotNull { it.root }.ifEmpty { listOfNotNull(automation.rootInActiveWindow) }
-        val children = roots.mapNotNull { collectNode(it, 0, visibleOnly) }
+    private fun treeJson(visibleOnly: Boolean, fresh: String?): ByteArray {
+        when (fresh) {
+            null, "0" -> Unit
+            "1" -> {
+                if (Build.VERSION.SDK_INT < 34) throw ApiError.unsupported("Fresh trees require Android API 34")
+                if (!automation.clearCache()) throw ApiError.internalError("Accessibility cache reset failed")
+            }
+            else -> throw ApiError.badRequest("fresh must be 0 or 1")
+        }
+        val roots = automation.windows.mapNotNull { window -> window.root?.let { it to window } }
+            .ifEmpty { listOfNotNull(automation.rootInActiveWindow?.let { it to null }) }
         val out = ByteArrayOutputStream(8 * 1024)
         JsonWriter(OutputStreamWriter(out, Charsets.UTF_8)).use { w ->
             w.beginObject()
             w.name("type").value("hierarchy")
+            if (fresh == "1") w.name("fresh").value(true)
             w.name("enabled").value(true)
             w.name("visible").value(false)
             w.name("frame").beginObject()
             w.name("x").value(0).name("y").value(0).name("width").value(0).name("height").value(0)
             w.endObject()
             w.name("children").beginArray()
-            for (c in children) writeNode(w, c)
+            for ((root, window) in roots) {
+                collectNode(root, 0, visibleOnly)?.let { writeNode(w, it, window) }
+            }
             w.endArray()
             w.endObject()
         }
@@ -233,6 +248,7 @@ class Agent(private val context: Context, private val automation: UiAutomation) 
             else -> ""
         }
         return TreeNode(
+            drawingOrder = n.drawingOrder,
             type = type,
             role = role,
             id = n.viewIdResourceName,
@@ -259,8 +275,19 @@ class Agent(private val context: Context, private val automation: UiAutomation) 
         )
     }
 
-    private fun writeNode(w: JsonWriter, n: TreeNode) {
+    private fun writeNode(w: JsonWriter, n: TreeNode, window: AccessibilityWindowInfo? = null) {
         w.beginObject()
+        if (window != null) {
+            w.name("window").beginObject()
+            w.name("id").value(window.id)
+            w.name("layer").value(window.layer)
+            w.name("type").value(window.type)
+            if (Build.VERSION.SDK_INT >= 30) w.name("displayId").value(window.displayId)
+            w.name("active").value(window.isActive)
+            w.name("focused").value(window.isFocused)
+            w.endObject()
+        }
+        w.name("drawingOrder").value(n.drawingOrder)
         w.name("type").value(n.type)
         w.name("enabled").value(n.enabled)
         w.name("visible").value(n.visible)

@@ -22,8 +22,11 @@ const (
 
 // Element represents a visible control or text in a compact screen summary.
 type Element struct {
-	Role Role   `json:"role"`
-	Type string `json:"type"`
+	// NodePath contains child offsets from this observation's hierarchy root.
+	// A root match is an empty array. Omitted outside hierarchy observations.
+	NodePath *[]int `json:"nodePath,omitempty"`
+	Role     Role   `json:"role"`
+	Type     string `json:"type"`
 	// Text falls back to descendant text for controls without their own caption.
 	Text  string     `json:"text,omitempty"`
 	ID    string     `json:"id,omitempty"`
@@ -47,7 +50,17 @@ type elemEntry struct {
 
 // Elements returns visible controls and text with copyable selectors.
 func (d *Device) Elements(ctx context.Context) ([]Element, error) {
-	root, err := d.tree(ctx, true)
+	return d.ElementsWithOptions(ctx, ElementOptions{})
+}
+
+// ElementOptions controls how the agent obtains the source hierarchy.
+type ElementOptions struct {
+	Fresh bool
+}
+
+// ElementsWithOptions summarizes a visible tree, optionally requiring a cache reset.
+func (d *Device) ElementsWithOptions(ctx context.Context, opts ElementOptions) ([]Element, error) {
+	root, err := d.Agent.TreeWithOptions(ctx, agent.TreeOptions{VisibleOnly: true, Fresh: opts.Fresh})
 	if err != nil {
 		return nil, err
 	}
@@ -76,10 +89,16 @@ func (d *Device) screenFor(ctx context.Context, root *agent.Node) (agent.Screen,
 // Fold descendant labels into controls and omit redundant containers.
 // Visibility does not account for occlusion by sheets or other overlays.
 func Elements(root *agent.Node, screen agent.Screen) []Element {
+	return summarize(root, screen, false)
+}
+
+func summarize(root *agent.Node, screen agent.Screen, paths bool) []Element {
 	area := agent.Rect{Width: screen.Width, Height: screen.Height}
 	var entries []elemEntry
+	var path []int
 	var walk func(n *agent.Node, owner int)
 	walk = func(n *agent.Node, owner int) {
+		before := len(entries)
 		if n.Visible && (area.Empty() || area.Contains(n.Frame.Center())) {
 			role := n.Role
 			text := firstNonEmpty(n.Text, n.Label, n.Value)
@@ -105,8 +124,20 @@ func Elements(root *agent.Node, screen agent.Screen) []Element {
 				entries = append(entries, elemEntry{elem: element(n, RoleText, text), node: n})
 			}
 		}
-		for _, c := range n.Children {
+		if paths && len(entries) > before {
+			// Copy the path before descending. Pruning keeps the original
+			// control's path even when a child supplies its caption.
+			source := append([]int{}, path...)
+			entries[before].elem.NodePath = &source
+		}
+		for i, c := range n.Children {
+			if paths {
+				path = append(path, i)
+			}
 			walk(c, owner)
+			if paths {
+				path = path[:len(path)-1]
+			}
 		}
 	}
 	walk(root, -1)

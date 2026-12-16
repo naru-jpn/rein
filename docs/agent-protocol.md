@@ -1,4 +1,4 @@
-# Device agent protocol (0.9.0)
+# Device agent protocol (0.10.0)
 
 This is the interface between the Go host and the Android Instrumentation or
 iOS XCTest runner. For selectors, waits and device discovery use the
@@ -35,7 +35,7 @@ Failures use an error envelope.
 {
   "ready": true,
   "platform": "ios",
-  "agentVersion": "0.9.0",
+  "agentVersion": "0.10.0",
   "features": ["gesture"],
   "currentApp": "com.apple.Preferences",
   "simulatorUDID": "EXAMPLE-UDID"
@@ -107,6 +107,36 @@ Empty fields may be omitted. Android includes system windows under a hierarchy
 root and limits recursion to depth 128. On iOS the agent prepends SpringBoard
 windows for permission alerts and share sheets, rotating their portrait frames
 to match the app.
+
+The iOS root carries `attrs.treeSource` (`application` or `springboard`).
+When system windows are prepended to an app tree, each prepended root
+carries `attrs.treeSource: springboard`. Descendants inherit their nearest
+marked ancestor's source. Older agents may omit it. This identifies the
+snapshot provider only. It does not establish stacking order, input
+delivery or the absence of a system overlay. The compact element list
+and child offsets remain unchanged.
+
+### Android stacking and cache reset
+
+The `drawingOrder` feature adds an integer of that name on native nodes.
+Compare sibling values only. A larger value is drawn later. For separate
+branches, compare the first diverging siblings. Ties and missing values
+leave the order unresolved. Drawing order alone cannot identify which
+control receives a tap.
+
+The `windowLayer` feature adds `window` on matched window roots. It holds
+`id`, `type`, `layer`, `active`, `focused` and, on API 30+, `displayId`.
+Compare layers within one display and read only. A higher layer is in
+front. An unfocused window may still intercept touches. Fallback roots
+may lack window data. Preserve zero and false. Missing values are unknown.
+Do not infer an iOS window layer from the order of merged child arrays.
+
+Android API 34+ advertises `freshTree`. A raw `GET /tree?fresh=1` calls
+`UiAutomation.clearCache()` before traversal and adds `"fresh":true` to
+the root only on success. The host checks support and the acknowledgement
+for each requested reset. It moves the acknowledgement to the HTTP
+response envelope. A failed reset returns 500 and an unsupported reset
+returns 501. The default and `fresh=0` do not request a reset.
 
 ## Input
 

@@ -179,7 +179,12 @@ curl -sS http://127.0.0.1:7200/devices/emulator-5554/elements
 ```
 
 Use `GET /devices/{serial}/observe?annotate=1` for elements and an annotated screenshot
-in one response. The server listens on loopback by default. See the
+in one response. Add `&include=hierarchy` to trace each result back to its
+original control, even when its caption comes from a child. See
+[Inspect a control in context](docs/http-api.md#inspect-a-control-in-context)
+for drawing order, window information and optional Android cache resets.
+
+The server listens on loopback by default. See the
 [HTTP API reference](docs/http-api.md) for authentication and request formats.
 
 ## Go library

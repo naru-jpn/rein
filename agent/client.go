@@ -219,6 +219,8 @@ func (c *Client) ScreenshotWithOptions(ctx context.Context, opts ScreenshotOptio
 
 // TreeOptions controls which nodes the agent returns.
 type TreeOptions struct {
+	// Fresh requires a confirmed cache reset immediately before traversal.
+	Fresh bool
 	// App overrides the iOS target for this request.
 	App string
 	// VisibleOnly keeps visible nodes and their ancestors.
@@ -248,15 +250,31 @@ func (c *Client) TreeWithOptions(ctx context.Context, opts TreeOptions) (*Node, 
 	if opts.NoOverlays {
 		q.Set("overlays", "0")
 	}
+	if opts.Fresh {
+		st, err := c.Status(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if !st.Has(FeatureFreshTree) {
+			return nil, &Error{Status: http.StatusNotImplemented, Code: CodeUnsupported, Message: "fresh trees unavailable on this agent"}
+		}
+		q.Set("fresh", "1")
+	}
 	path := "/tree"
 	if enc := q.Encode(); enc != "" {
 		path += "?" + enc
 	}
-	var n Node
-	if err := c.do(ctx, http.MethodGet, path, nil, &n); err != nil {
+	var result struct {
+		Node
+		Fresh bool `json:"fresh"`
+	}
+	if err := c.do(ctx, http.MethodGet, path, nil, &result); err != nil {
 		return nil, err
 	}
-	return &n, nil
+	if opts.Fresh && !result.Fresh {
+		return nil, &Error{Status: http.StatusInternalServerError, Code: CodeInternal, Message: "agent did not confirm cache reset"}
+	}
+	return &result.Node, nil
 }
 
 func (c *Client) withInputOpts(body map[string]any, d time.Duration) map[string]any {

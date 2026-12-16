@@ -39,25 +39,59 @@ type ScreenshotOptions struct {
 	Quality int
 }
 
+// ObserveOptions configures a paired hierarchy and screenshot read.
+type ObserveOptions struct {
+	Screenshot       ScreenshotOptions
+	IncludeHierarchy bool
+	Fresh            bool
+}
+
 // Observation pairs a screen summary with an image.
 type Observation struct {
-	Elements   []Element `json:"elements"`
-	Screenshot []byte    `json:"screenshot"`
-	MediaType  string    `json:"mediaType"`
-	CurrentApp string    `json:"currentApp,omitempty"`
+	Hierarchy  *agent.Node `json:"hierarchy,omitempty"`
+	Elements   []Element   `json:"elements"`
+	Screenshot []byte      `json:"screenshot"`
+	MediaType  string      `json:"mediaType"`
+	CurrentApp string      `json:"currentApp,omitempty"`
 }
 
 // Observe uses one hierarchy for both the summary and image annotations.
 func (d *Device) Observe(ctx context.Context, opts ScreenshotOptions) (*Observation, error) {
-	root, err := d.tree(ctx, true)
+	return d.ObserveWithOptions(ctx, ObserveOptions{Screenshot: opts})
+}
+
+// ObserveWithOptions derives summary, paths, crop and annotations from one
+// tree. The app may change before the subsequent screenshot.
+func (d *Device) ObserveWithOptions(ctx context.Context, options ObserveOptions) (*Observation, error) {
+	opts := options.Screenshot
+	visible := opts.Selector == nil || !opts.Selector.NeedsHidden()
+	root, err := d.Agent.TreeWithOptions(ctx, agent.TreeOptions{VisibleOnly: visible, Fresh: options.Fresh})
 	if err != nil {
 		return nil, err
+	}
+	if opts.Selector != nil {
+		if !opts.Region.Empty() {
+			return nil, errors.New("region and selector cannot be used together")
+		}
+		n := opts.Selector.Find(root)
+		if n == nil {
+			return nil, fmt.Errorf("%w: %s", ErrNotFound, opts.Selector)
+		}
+		if n.Frame.Empty() {
+			return nil, fmt.Errorf("matched element %q has empty frame", opts.Selector)
+		}
+		opts.Region, opts.Selector = n.Frame, nil
+	}
+	if !visible {
+		// A crop selector can require hidden nodes. Preserve the usual
+		// visible-only observation even when the source read was broader.
+		retainVisible(root)
 	}
 	screen, err := d.screenFor(ctx, root)
 	if err != nil {
 		return nil, err
 	}
-	elems := Elements(root, screen)
+	elems := summarize(root, screen, options.IncludeHierarchy)
 	if elems == nil {
 		elems = []Element{}
 	}
@@ -65,12 +99,45 @@ func (d *Device) Observe(ctx context.Context, opts ScreenshotOptions) (*Observat
 	if err != nil {
 		return nil, err
 	}
-	return &Observation{
+	obs := &Observation{
 		Elements:   elems,
 		Screenshot: raw,
 		MediaType:  mediaType,
 		CurrentApp: d.detectCurrentApp(ctx, root),
-	}, nil
+	}
+	if options.IncludeHierarchy {
+		obs.Hierarchy = root
+	}
+	return obs, nil
+}
+
+// retainVisible trims an exclusively owned tree to visible nodes and ancestors.
+func retainVisible(n *agent.Node) bool {
+	kept := n.Children[:0]
+	for _, child := range n.Children {
+		if retainVisible(child) {
+			kept = append(kept, child)
+		}
+	}
+	clear(n.Children[len(kept):])
+	n.Children = kept
+	return n.Visible || len(kept) > 0
+}
+
+// Source returns the original control for a summary index in this observation.
+// Missing hierarchy data and invalid offsets return nil.
+func (o *Observation) Source(index int) *agent.Node {
+	if index < 0 || index >= len(o.Elements) || o.Elements[index].NodePath == nil {
+		return nil
+	}
+	n := o.Hierarchy
+	for _, offset := range *o.Elements[index].NodePath {
+		if n == nil || offset < 0 || offset >= len(n.Children) {
+			return nil
+		}
+		n = n.Children[offset]
+	}
+	return n
 }
 
 // Screenshot captures an image. Zero options return the agent's original PNG.

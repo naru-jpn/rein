@@ -16,3 +16,13 @@ the public API may change between minor releases.
 - Check host prerequisites with `rein doctor` and prepare devices with `rein setup`.
 - Build standalone macOS and Linux archives with an embedded Android agent.
   macOS builds also include the iOS agent sources.
+- Trace observed elements to their original nodes with `include=hierarchy`
+  and Go's `Observation.Source`. Ordinary observations remain compact.
+- Distinguish app content from SpringBoard overlays on iOS with `attrs.treeSource`.
+- Read Android sibling drawing order and window metadata. On Android API 34+
+  request a confirmed accessibility cache reset with `fresh=1`.
+
+### Changed
+
+- Both device agents now use protocol 0.10.0 (build 10). Rebuild the agent
+  for your platform to use the new platform-specific metadata.

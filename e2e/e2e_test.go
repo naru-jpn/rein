@@ -409,3 +409,38 @@ func TestSystemAlert(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestObservationMetadata(t *testing.T) {
+	e := setup(t)
+	defer e.h.Close()
+	ctx := context.Background()
+	supported := e.status.Has(agent.FeatureFreshTree)
+	obs, err := e.h.ObserveWithOptions(ctx, device.ObserveOptions{
+		IncludeHierarchy: true, Fresh: supported,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if obs.Hierarchy == nil || len(obs.Elements) == 0 || len(obs.Screenshot) == 0 {
+		t.Fatal("missing observation data")
+	}
+	for i, el := range obs.Elements {
+		n := obs.Source(i)
+		if n == nil || n.Frame != el.Frame || n.Type != el.Type {
+			t.Fatalf("invalid source at %d", i)
+		}
+	}
+	if !supported {
+		if _, err := e.h.ElementsWithOptions(ctx, device.ElementOptions{Fresh: true}); !agent.IsCode(err, agent.CodeUnsupported) {
+			t.Fatalf("expected unsupported, got %v", err)
+		}
+	}
+	if e.info.Platform == agent.PlatformAndroid {
+		if !e.status.Has(agent.FeatureDrawingOrder) || !e.status.Has(agent.FeatureWindowLayer) {
+			t.Fatal("missing Android capabilities")
+		}
+		if obs.Source(0).DrawingOrder == nil {
+			t.Fatal("missing Android drawing order")
+		}
+	}
+}
