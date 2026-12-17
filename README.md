@@ -30,9 +30,11 @@ Build from a checkout or use a [standalone archive](#standalone-archives), then 
 
 ### Build from source
 
-With Go 1.22 or later and Make installed, run these commands from the repository root.
+With Go 1.22 or later and Make installed, clone the repository and build the CLI.
 
 ```sh
+git clone https://github.com/naru-jpn/rein.git
+cd rein
 make host
 export PATH="$PWD/bin:$PATH"
 rein version
@@ -40,42 +42,29 @@ rein version
 
 ### Standalone archives
 
-If you have a rein archive, extract it and put the `rein` executable on your `PATH`.
-Run `rein version --verbose` and check that the build type is `embedded`.
-The binary includes the Android APK and, on macOS, the iOS agent sources.
-Continue with [Android](#android) or [iOS](#ios).
-
-To build local archives for all supported hosts, see [Building archives locally](docs/setup.md#building-archives-locally).
+Follow the [archive setup guide](docs/setup.md#standalone-archives) to put `rein`
+on your `PATH`. Check that `rein version --verbose` reports an `embedded` build.
+It includes the Android APK and, on macOS, the iOS agent sources.
 
 ### Android
 
-Install Android SDK Platform-Tools. To build the agent from source, also install
-JDK 17 and Android SDK Platform 35. Set `JAVA_HOME` and `ANDROID_HOME` to your local installations.
+Install Android SDK Platform-Tools. For source builds, follow the
+[Android build instructions](docs/setup.md#android) and run `make android-agent`.
 
-```sh
-make android-agent  # Source builds only
-adb start-server
-```
-
-Start an emulator or connect a device with USB debugging enabled. Accept the
-debugging prompt on the device, then run `rein doctor android`. The first command
-that needs the agent installs the APK if the required version is missing.
+Start an emulator or connect a device with USB debugging enabled. Run
+`adb start-server`, accept any authorization prompt, then run `rein doctor android`.
+rein installs the agent on first use.
 
 ### iOS
 
-On a Mac with Xcode, choose one of the following.
+On a Mac with Xcode, boot a simulator or connect a trusted device over USB.
+Run the [setup command](docs/setup.md#ios) for your target, then check it with
+`rein doctor ios`.
 
 ```sh
-# Simulator
-rein setup ios
-
-# Physical device — replace the example with your Apple development team ID
-rein setup ios --team ABCDE12345
+rein setup ios                    # Simulator
+rein setup ios --team ABCDE12345  # Physical device, use your Apple team ID
 ```
-
-Boot a simulator or connect a trusted device over USB. Run `rein doctor ios`
-to check the setup. See the [setup guide](docs/setup.md) for signing,
-Developer Mode, and troubleshooting.
 
 ## Quick start
 
