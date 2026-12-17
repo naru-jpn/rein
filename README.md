@@ -1,9 +1,11 @@
-# rein
+# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/trace-dark.svg"><img align="absmiddle" src="docs/assets/trace.svg" width="44" height="44" alt=""></picture> rein
 
 **Mobile automation for developers and AI agents.**
 
 Inspect and control iOS and Android apps from a terminal, a script, or an AI agent.
 Use the same selectors to tap a button, wait for a screen to settle, and see what you can do next.
+
+![Mooring — A red rope wraps around a blue cleat and curls into a loop.](docs/assets/mooring.svg)
 
 ```sh
 rein elements
