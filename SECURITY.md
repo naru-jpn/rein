@@ -2,15 +2,15 @@
 
 ## Report a vulnerability privately
 
-Please keep suspected vulnerabilities out of public issues and pull requests.
-If the repository offers **Security → Report a vulnerability**, use that form.
-While the repository is private, contact a maintainer directly through the
-private channel you use to coordinate repository access.
+Use **Security → Report a vulnerability** on the [repository's Security
+page](https://github.com/naru-jpn/rein/security) when available. If the form
+is unavailable, contact a maintainer through an existing private channel.
+Keep vulnerability details out of issues, pull requests and public discussions.
 
-Include the affected version or commit, host and target OS, prerequisites,
-minimal reproduction steps and potential impact. Use a test account and
-remove credentials, device identifiers, personal data and signing material.
-Share only the details needed to reproduce the problem.
+Include the affected version or commit, your environment, the steps needed
+to reproduce the problem and its potential impact. Use synthetic data or a
+test account. Remove credentials, device identifiers and personal information
+from any examples or logs.
 
 ## Supported versions
 
