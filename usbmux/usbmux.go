@@ -4,11 +4,13 @@ package usbmux
 import (
 	"context"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"os"
 	"strings"
+	"time"
 )
 
 // Client talks to usbmuxd.
@@ -145,6 +147,39 @@ func (c *Client) Devices(ctx context.Context) ([]Device, error) {
 	return out, nil
 }
 
+var errBadDevice = errors.New("bad device")
+
+// ConnectTarget resolves the current mux ID before sending any application
+// bytes. A USB target must never silently move to the network during reset.
+func (c *Client) ConnectTarget(ctx context.Context, udid, transport string, port int) (net.Conn, error) {
+	if udid == "" {
+		return nil, errors.New("usbmux: missing device identity")
+	}
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	for delay := 25 * time.Millisecond; ; delay = min(delay*2, 200*time.Millisecond) {
+		devices, err := c.Devices(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, d := range devices {
+			if d.UDID != udid || (transport == "USB" && d.ConnectionType != "USB") {
+				continue
+			}
+			conn, err := c.Connect(ctx, d.DeviceID, port)
+			if !errors.Is(err, errBadDevice) {
+				return conn, err
+			}
+			break
+		}
+		select {
+		case <-ctx.Done():
+			return nil, fmt.Errorf("usbmux: target unavailable: %w", ctx.Err())
+		case <-time.After(delay):
+		}
+	}
+}
+
 // Connect opens a raw stream to a TCP port on deviceID.
 func (c *Client) Connect(ctx context.Context, deviceID int64, port int) (net.Conn, error) {
 	conn, err := c.dial(ctx)
@@ -168,6 +203,9 @@ func (c *Client) Connect(ctx context.Context, deviceID int64, port int) (net.Con
 	}
 	if n, _ := reply["Number"].(int64); n != 0 {
 		conn.Close()
+		if n == 2 {
+			return nil, fmt.Errorf("usbmux: connect to device %d port %d: %w", deviceID, port, errBadDevice)
+		}
 		return nil, fmt.Errorf("usbmux: connect to device %d port %d: %s", deviceID, port, resultText(n))
 	}
 	if ctx.Err() != nil {

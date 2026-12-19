@@ -5,6 +5,7 @@ import (
 	"context"
 	"io"
 	"net"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -107,4 +108,32 @@ func TestPlistRoundTrip(t *testing.T) {
 		len(m["a"].([]any)) != 2 {
 		t.Fatalf("round trip mismatch: %#v", m)
 	}
+}
+
+func TestConnectTargetReenumeration(t *testing.T) {
+	var calls atomic.Int32
+	c := fakeMuxd(t, func(conn net.Conn, msg map[string]any) {
+		defer conn.Close()
+		if msg["MessageType"] == "ListDevices" {
+			n := calls.Add(1)
+			list := []any{
+				map[string]any{"DeviceID": int64(3), "Properties": map[string]any{"SerialNumber": "other", "ConnectionType": "USB"}},
+				map[string]any{"DeviceID": int64(4), "Properties": map[string]any{"SerialNumber": "phone", "ConnectionType": "Network"}},
+			}
+			if n > 1 {
+				list = append(list, map[string]any{"DeviceID": int64(6), "Properties": map[string]any{"SerialNumber": "phone", "ConnectionType": "USB"}})
+			}
+			send(conn, 1, map[string]any{"DeviceList": list})
+			return
+		}
+		if msg["DeviceID"] != int64(6) {
+			t.Errorf("wrong device: %v", msg)
+		}
+		send(conn, 1, map[string]any{"MessageType": "Result", "Number": int64(0)})
+	})
+	conn, err := c.ConnectTarget(context.Background(), "phone", "USB", 7100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn.Close()
 }

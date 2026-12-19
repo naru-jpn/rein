@@ -223,7 +223,7 @@ func (s *Server) remove(serial string, c *conn) {
 }
 
 // Serialize device access and evict broken connections before releasing the lock.
-func (s *Server) withDevice(ctx context.Context, serial string, fn func(h *connect.Handle) (any, *device.Snapshot, error)) (any, *device.Snapshot, error) {
+func (s *Server) withDevice(ctx context.Context, serial string, retryRead bool, fn func(h *connect.Handle) (any, *device.Snapshot, error)) (any, *device.Snapshot, error) {
 	for {
 		c, err := s.conn(serial)
 		if err != nil {
@@ -234,7 +234,14 @@ func (s *Server) withDevice(ctx context.Context, serial string, fn func(h *conne
 			c.opMu.Unlock()
 			continue
 		}
+		if err := ctx.Err(); err != nil {
+			c.opMu.Unlock()
+			return nil, nil, err
+		}
 		v, after, err := fn(c.h)
+		// Only an idempotent iOS read may re-open a failed agent. The normal
+		// opener probes the current transport and starts a missing agent.
+		reopen := retryRead && c.h.IOS != nil && agent.IsConnError(err) && ctx.Err() == nil
 		if agent.IsConnError(err) && ctx.Err() == nil {
 			c.dead = true
 			s.remove(serial, c)
@@ -243,6 +250,11 @@ func (s *Server) withDevice(ctx context.Context, serial string, fn func(h *conne
 			}
 		}
 		c.opMu.Unlock()
+		if reopen && ctx.Err() == nil {
+			retryRead = false
+			log.Print("rein: reconnecting after interrupted iOS read")
+			continue
+		}
 		return v, after, err
 	}
 }
@@ -290,7 +302,8 @@ func (s *Server) Handler() http.Handler {
 	dev := func(pattern string, fn func(r *http.Request, h *connect.Handle) (any, error)) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 			serial := r.PathValue("serial")
-			v, after, err := s.withDevice(r.Context(), serial, func(h *connect.Handle) (any, *device.Snapshot, error) {
+			safeRead := pattern == "GET /devices/{serial}/info" || pattern == "GET /devices/{serial}/status" || pattern == "GET /devices/{serial}/observe"
+			v, after, err := s.withDevice(r.Context(), serial, safeRead, func(h *connect.Handle) (any, *device.Snapshot, error) {
 				q := r.URL.Query()
 				wantAfter := r.Method == http.MethodPost && q.Has("after")
 				var (

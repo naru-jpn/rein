@@ -24,6 +24,7 @@ import (
 	"github.com/naru-jpn/rein/connect"
 	"github.com/naru-jpn/rein/device"
 	"github.com/naru-jpn/rein/internal/testpipe"
+	"github.com/naru-jpn/rein/ios"
 )
 
 func newTestHandle(t *testing.T, handler http.Handler, onClose func()) (*connect.Handle, func()) {
@@ -544,5 +545,34 @@ func TestServerObserveAndAfterChangedCurrentApp(t *testing.T) {
 	}
 	if !afterResp.After.Stable || afterResp.After.Changed == nil || *afterResp.After.Changed {
 		t.Fatalf("tap 2 after = %+v, want stable=true changed=false", afterResp.After)
+	}
+}
+
+func TestIOSRedialOnlyReplaysReads(t *testing.T) {
+	for _, tc := range []struct {
+		method, path, body string
+		want               int
+	}{
+		{"GET", "info", "", 2},
+		{"GET", "status", "", 2},
+		{"POST", "tap", `{"x":12,"y":16}`, 1},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			var attempts atomic.Int32
+			s := New(connect.Options{})
+			defer s.closeAll()
+			s.openFn = func(ctx context.Context, serial string, opts connect.Options) (*connect.Handle, error) {
+				c := agent.NewClient(func(context.Context) (net.Conn, error) {
+					attempts.Add(1)
+					return nil, io.EOF
+				})
+				d := device.New(serial, c, nil)
+				return &connect.Handle{Device: d, IOS: &ios.Device{Device: d}}, nil
+			}
+			res := doReq(t, s.Handler(), tc.method, "/devices/phone/"+tc.path, tc.body)
+			if res.Code != 500 || int(attempts.Load()) != tc.want {
+				t.Fatalf("status %d attempts %d", res.Code, attempts.Load())
+			}
+		})
 	}
 }

@@ -185,3 +185,14 @@ func searchRoots() []string {
 	}
 	return roots
 }
+
+func (x Xcodebuild) destinationMissing(udid string) bool {
+	f, err := os.Open(x.logPath(udid))
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	var buf [8192]byte
+	n, _ := f.Read(buf[:])
+	return strings.Contains(string(buf[:n]), "xcodebuild: error: Unable to find a destination matching the provided destination specifier:")
+}

@@ -33,10 +33,10 @@ const (
 
 // Target identifies an iOS device.
 type Target struct {
-	UDID     string
-	Kind     Kind
-	Name     string // Simulator name.
-	deviceID int64  // usbmux device ID.
+	UDID      string
+	Kind      Kind
+	Name      string // Simulator name.
+	transport string // The mux ID can change while screen capture starts.
 }
 
 // Device extends device.Device with iOS operations.
@@ -59,7 +59,7 @@ func (d *Device) DialPort(ctx context.Context, port int) (net.Conn, error) {
 	if mux == nil {
 		mux = &usbmux.Client{}
 	}
-	return mux.Connect(ctx, d.Target.deviceID, port)
+	return mux.ConnectTarget(ctx, d.Target.UDID, d.Target.transport, port)
 }
 
 // Logs reads recent simulator logs, optionally filtered for crashes.
@@ -183,7 +183,7 @@ func USBDevices(ctx context.Context, mux *usbmux.Client) ([]Target, error) {
 	devs, err := mux.Devices(ctx)
 	out := make([]Target, 0, len(devs))
 	for _, d := range devs {
-		out = append(out, Target{UDID: d.UDID, Kind: RealDevice, deviceID: d.DeviceID})
+		out = append(out, Target{UDID: d.UDID, Kind: RealDevice, transport: d.ConnectionType})
 	}
 	return out, err
 }
@@ -276,6 +276,10 @@ func (o Options) launcher() Launcher {
 // Connect reuses a compatible agent on t or starts one with Launcher.
 // Close the returned device to release resources.
 func Connect(ctx context.Context, t Target, opts Options) (*Device, error) {
+	return connect(ctx, t, opts, true)
+}
+
+func connect(ctx context.Context, t Target, opts Options, retryDestination bool) (*Device, error) {
 	port := opts.Port
 	if port == 0 {
 		port = agent.DefaultPort
@@ -287,8 +291,8 @@ func Connect(ctx context.Context, t Target, opts Options) (*Device, error) {
 	case t.Kind == Simulator:
 		dial = agent.TCPDialer(fmt.Sprintf("127.0.0.1:%d", port))
 	default:
-		mux, id := opts.mux(), t.deviceID
-		dial = func(ctx context.Context) (net.Conn, error) { return mux.Connect(ctx, id, port) }
+		mux := opts.mux()
+		dial = func(ctx context.Context) (net.Conn, error) { return mux.ConnectTarget(ctx, t.UDID, t.transport, port) }
 	}
 	client := agent.NewClient(dial)
 	launcher := opts.launcher()
@@ -376,6 +380,21 @@ func Connect(ctx context.Context, t Target, opts Options) (*Device, error) {
 		}
 		err = fmt.Errorf("ios: agent did not start on %s: %w", t.UDID, err)
 		if x, ok := launcher.(Xcodebuild); ok {
+			// usbmux can see the phone before CoreDevice has registered its
+			// new destination. Only retry a failed launch, never an input.
+			if premature && retryDestination && t.Kind == RealDevice && x.destinationMissing(t.UDID) {
+				deadline, _ := wait.Deadline()
+				select {
+				case <-ctx.Done():
+					return nil, ctx.Err()
+				case <-time.After(2 * time.Second):
+				}
+				if remaining := time.Until(deadline); remaining > 0 {
+					opts.StartTimeout = remaining
+					opts.logf("retrying iOS agent launch after Xcode destination change...")
+					return connect(ctx, t, opts, false)
+				}
+			}
 			err = fmt.Errorf("%w\nxcodebuild log: %s", err, x.logPath(t.UDID))
 		}
 		return nil, err

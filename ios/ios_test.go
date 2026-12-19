@@ -186,3 +186,19 @@ func TestConnectFailsFastWhenLauncherExitsPrematurely(t *testing.T) {
 		t.Fatalf("Connect took %s; expected fast failure when launcher exits", elapsed)
 	}
 }
+
+func TestDestinationMissing(t *testing.T) {
+	x := Xcodebuild{LogPath: filepath.Join(t.TempDir(), "launch.log")}
+	for msg, want := range map[string]bool{
+		"xcodebuild: error: Unable to find a destination matching the provided destination specifier:": true,
+		"xcodebuild: error: Signing failed": false,
+		"":                                  false,
+	} {
+		if err := os.WriteFile(x.LogPath, []byte(msg), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if x.destinationMissing("phone") != want {
+			t.Errorf("unexpected retry for %q", msg)
+		}
+	}
+}

@@ -22,7 +22,11 @@ curl -sS 'http://127.0.0.1:7200/devices/emulator-5554/observe?annotate=1&format=
 - Requests with a browser Origin are rejected. Local listeners also check Host.
   The server writes request logs and connection progress to stderr.
 - The server connects on demand. Operations on a device run serially. Independent
-  devices can proceed concurrently. A broken connection is discarded for the next request.
+  devices can proceed concurrently. A broken connection is discarded.
+- On iOS, the server can reconnect once for an interrupted GET on `/info`,
+  `/status` or `/observe` under the selected device. After a USB mode change,
+  Xcode may briefly lose the destination. rein retries that specific launch
+  failure once for the same device. It never replays a tap or other action.
 - Use `rein -timeout 20s serve` to change the wait limit. Durations in JSON are
   milliseconds. Request bodies are limited to 16 MiB.
 - Successful JSON responses have a `value` field. Actions without a result return

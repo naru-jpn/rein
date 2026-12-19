@@ -26,3 +26,8 @@ the public API may change between minor releases.
 
 - Both device agents now use protocol 0.10.0 (build 10). Rebuild the agent
   for your platform to use the new platform-specific metadata.
+
+### Fixed
+
+- Recover iOS connections after USB mode changes during screen capture.
+  The HTTP server can retry interrupted device reads once without replaying actions.
