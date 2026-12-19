@@ -6,6 +6,8 @@ the public API may change between minor releases.
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-20
+
 ### Added
 
 - Inspect and control Android and iOS apps from the CLI, Go packages, HTTP API
