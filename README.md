@@ -26,7 +26,8 @@ then prints the new screen's controls and text once the UI tree settles.
 
 ## Installation
 
-Build from a checkout or use a [standalone archive](#standalone-archives), then set up your target device.
+Build rein from source to use it locally. To run it on another machine without
+installing Go there, [build a standalone archive](docs/setup.md#building-archives-locally).
 
 ### Build from source
 
