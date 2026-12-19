@@ -26,8 +26,13 @@ then prints the new screen's controls and text once the UI tree settles.
 
 ## Installation
 
-Build rein from source to use it locally. To run it on another machine without
-installing Go there, [build a standalone archive](docs/setup.md#building-archives-locally).
+### Standalone archives
+
+Download the archive for your Mac or Linux machine and `checksums.txt` from
+[GitHub Releases](https://github.com/naru-jpn/rein/releases/latest).
+Follow the [installation guide](docs/setup.md#standalone-archives) to verify
+the download and put `rein` on your `PATH`. The executable includes the signed
+Android agent and, on macOS, the iOS agent sources.
 
 ### Build from source
 
@@ -40,12 +45,6 @@ make host
 export PATH="$PWD/bin:$PATH"
 rein version
 ```
-
-### Standalone archives
-
-Follow the [archive setup guide](docs/setup.md#standalone-archives) to put `rein`
-on your `PATH`. Check that `rein version --verbose` reports an `embedded` build.
-It includes the Android APK and, on macOS, the iOS agent sources.
 
 ### Android
 

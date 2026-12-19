@@ -11,17 +11,20 @@ Use `rein doctor android` or `rein doctor ios` to diagnose a single platform.
 
 ## Standalone archives
 
-Pick the archive for your host OS and CPU. Use `darwin` for macOS, `linux` for Linux,
+Download `checksums.txt` and the archive for your host OS and CPU from
+[GitHub Releases](https://github.com/naru-jpn/rein/releases/latest). Use `darwin` for macOS, `linux` for Linux,
 `arm64` for Apple Silicon or ARM64 Linux, and `amd64` for x86-64.
-Verify the corresponding entry in `checksums.txt` before extraction.
+Run the following in a fresh directory containing both downloads. This example
+uses v0.1.0 on Apple Silicon. Adjust the filename for other platforms or releases.
 
 ```sh
-# Example for a local Apple Silicon archive
-tar -xzf rein_dev_darwin_arm64.tar.gz
-mkdir -p "$HOME/.local/bin"
-install -m 755 rein "$HOME/.local/bin/rein"
-export PATH="$HOME/.local/bin:$PATH"
-rein version --verbose
+archive=rein_0.1.0_darwin_arm64.tar.gz
+grep -F "  $archive" checksums.txt | shasum -a 256 -c - &&
+  tar -xzf "$archive" &&
+  mkdir -p "$HOME/.local/bin" &&
+  install -m 755 rein "$HOME/.local/bin/rein" &&
+  export PATH="$HOME/.local/bin:$PATH" &&
+  rein version --verbose
 ```
 
 Expect `embedded` in the build field. The executable carries the Android APK
