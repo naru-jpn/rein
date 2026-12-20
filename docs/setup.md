@@ -9,6 +9,22 @@ Use `rein doctor android` or `rein doctor ios` to diagnose a single platform.
 | iOS Simulator | macOS | Xcode with a compatible iOS 17 or later simulator runtime |
 | Physical iOS device | macOS | Xcode, iOS 17 or later, USB and a signing team |
 
+## Homebrew
+
+Install the CLI from the [rein tap](https://github.com/naru-jpn/homebrew-tap):
+
+```sh
+brew install naru-jpn/tap/rein
+rein version --verbose
+```
+
+The build should report `embedded`. Homebrew installs the same executable as the
+standalone archive. Continue with [Android](#android) or [iOS](#ios) setup.
+
+- Upgrade with `brew upgrade naru-jpn/tap/rein`.
+- Remove the CLI with `brew uninstall naru-jpn/tap/rein`. This leaves device agents in place.
+- If you no longer use this tap, remove it with `brew untap naru-jpn/tap`.
+
 ## Standalone archives
 
 Download `checksums.txt` and the archive for your host OS and CPU from

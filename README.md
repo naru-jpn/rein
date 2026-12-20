@@ -26,6 +26,18 @@ then prints the new screen's controls and text once the UI tree settles.
 
 ## Installation
 
+### Homebrew
+
+On macOS or Linux, install the CLI and check the build:
+
+```sh
+brew install naru-jpn/tap/rein
+rein version --verbose
+```
+
+Then set up [Android](#android) or [iOS](#ios).
+See the [installation guide](docs/setup.md#homebrew) for updates and removal.
+
 ### Standalone archives
 
 Download the archive for your Mac or Linux machine and `checksums.txt` from
